@@ -18,6 +18,9 @@ defmodule OgCatalogWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+
+    live "/open_graph_objects", OpenGraphObjectLive.Index, :index
+    live "/open_graph_objects/:id", OpenGraphObjectLive.Show, :show
   end
 
   # Other scopes may use custom stacks.
