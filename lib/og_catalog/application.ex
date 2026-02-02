@@ -11,6 +11,7 @@ defmodule OgCatalog.Application do
       OgCatalogWeb.Telemetry,
       OgCatalog.Repo,
       {DNSCluster, query: Application.get_env(:og_catalog, :dns_cluster_query) || :ignore},
+      {Oban, Application.fetch_env!(:og_catalog, Oban)},
       {Phoenix.PubSub, name: OgCatalog.PubSub},
       # Start a worker by calling: OgCatalog.Worker.start_link(arg)
       # {OgCatalog.Worker, arg},

@@ -1,4 +1,5 @@
 import Config
+config :og_catalog, Oban, testing: :manual
 
 # Configure your database
 #
