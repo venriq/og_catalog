@@ -10,7 +10,7 @@ import Config
 config :og_catalog, Oban,
   engine: Oban.Engines.Basic,
   notifier: Oban.Notifiers.Postgres,
-  queues: [default: 10],
+  queues: [default: 10, events: 50],
   repo: OgCatalog.Repo
 
 config :og_catalog,
