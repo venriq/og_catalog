@@ -3,6 +3,7 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
 
   alias OgCatalog.OpenGraphObjects
   alias OgCatalog.OpenGraphObjects.OpenGraphObject
+  alias OgCatalog.Services.OpenGraphService
 
   @impl true
   def mount(_params, _session, socket) do
@@ -74,7 +75,7 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
 
   @impl true
   def handle_event("save", %{"open_graph_object" => params}, socket) do
-    case OpenGraphObjects.create_open_graph_object(params) do
+    case OpenGraphService.create_and_process(params) do
       {:ok, _open_graph_object} ->
         {:noreply,
           socket

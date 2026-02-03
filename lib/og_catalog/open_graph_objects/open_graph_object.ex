@@ -14,7 +14,7 @@ defmodule OgCatalog.OpenGraphObjects.OpenGraphObject do
   end
 
   @doc false
-  def changeset(open_graph_object, attrs) do
+  def insert_changeset(open_graph_object, attrs) do
     open_graph_object
     |> cast(attrs, [:page_url])
     |> validate_required([:page_url])
