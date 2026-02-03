@@ -65,7 +65,10 @@ defmodule OgCatalog.MixProject do
       {:bandit, "~> 1.5"},
       {:oban, "~> 2.19"},
       {:oban_web, "~> 2.11"},
-      {:igniter, "~> 0.5", only: [:dev]}
+      {:igniter, "~> 0.5", only: [:dev]},
+      {:mox, "~> 1.0", only: [:test]},
+      {:httpoison, "~> 2.0"},
+      {:ogp, "~> 1.1.0"}
     ]
   end
 
