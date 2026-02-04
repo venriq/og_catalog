@@ -17,7 +17,7 @@ defmodule OgCatalog.Workers.ProcessPageUrlTest do
       open_graph_object = open_graph_object_fixture(page_url: @valid_page_url)
 
       expect(OpenGraphMock, :fetch, fn @valid_page_url ->
-        {:ok, %{image: "https://www.phoenixframework.org/images/icon.svg"}}
+        {:ok, %OpenGraph{image: "https://www.phoenixframework.org/images/icon.svg"}}
       end)
 
       job = %Oban.Job{args: %{"id" => open_graph_object.id, "page_url" => @valid_page_url}}
