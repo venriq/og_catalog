@@ -11,7 +11,7 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
 
     {:ok,
       socket
-      |> assign(:page_title, "Open graph objects")
+      |> assign(:page_title, "Manage OpenGraph Objects")
       |> stream(:open_graph_objects, list_open_graph_objects())
       |> assign(:open_graph_object, open_graph_object)
       |> assign(:form, to_form(OpenGraphObjects.change_open_graph_object(open_graph_object)))}
@@ -23,16 +23,15 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
     <Layouts.app flash={@flash}>
       <.header>
         {@page_title}
-        <:subtitle>Manage open graph object records.</:subtitle>
       </.header>
 
       <div class="grid gap-8">
         <section>
-          <h2 class="text-xl font-bold">Add New Open Graph Object</h2>
+
           <.form for={@form} id="open_graph_object-form" phx-change="validate" phx-submit="save">
-            <.input field={@form[:page_url]} type="text" label="Page url" />
+            <.input field={@form[:page_url]} type="text" label="Page URL" />
             <footer>
-              <.button phx-disable-with="Saving...">Save Open graph object</.button>
+              <.button phx-disable-with="Saving...">Save</.button>
             </footer>
           </.form>
         </section>
@@ -44,9 +43,9 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
             rows={@streams.open_graph_objects}
             row_click={fn {_id, open_graph_object} -> JS.navigate(~p"/open_graph_objects/#{open_graph_object}") end}
           >
-            <:col :let={{_id, open_graph_object}} label="Page url">{open_graph_object.page_url}</:col>
+            <:col :let={{_id, open_graph_object}} label="Page URL">{open_graph_object.page_url}</:col>
             <:col :let={{_id, open_graph_object}} label="Status">{open_graph_object.status}</:col>
-            <:col :let={{_id, open_graph_object}} label="Og image url">
+            <:col :let={{_id, open_graph_object}} label="OpenGraph Image URL">
               <img :if={open_graph_object.og_image_url}
                    src={open_graph_object.og_image_url}
                    alt={open_graph_object.page_url}

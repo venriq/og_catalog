@@ -19,14 +19,14 @@ defmodule OgCatalogWeb.OpenGraphObjectLiveTest do
     test "lists all open_graph_objects", %{conn: conn, open_graph_object: open_graph_object} do
       {:ok, _index_live, html} = live(conn, ~p"/open_graph_objects")
 
-      assert html =~ "Open graph objects"
+      assert html =~ "Manage OpenGraph Objects"
       assert html =~ open_graph_object.page_url
     end
 
     test "saves new open_graph_object", %{conn: conn} do
       {:ok, index_live, _html} = live(conn, ~p"/open_graph_objects")
 
-      assert render(index_live) =~ "Add New Open Graph Object"
+      assert render(index_live) =~ "Page URL"
 
       assert index_live
              |> form("#open_graph_object-form", open_graph_object: @nil_create_attrs)
