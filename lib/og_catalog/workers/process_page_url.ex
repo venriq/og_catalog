@@ -9,6 +9,10 @@ defmodule OgCatalog.Workers.ProcessPageUrl do
   alias OgCatalog.OpenGraphObjects
   alias OgCatalog.Workers.ProcessPageUrlArgs
 
+  defp open_graph_module do
+    Application.get_env(:og_catalog, :open_graph_module, OpenGraph)
+  end
+
   @impl Oban.Worker
   def perform(%Oban.Job{args: args}) do
     case ProcessPageUrlArgs.extract(args) do
@@ -20,28 +24,28 @@ defmodule OgCatalog.Workers.ProcessPageUrl do
   defp process_page_url(id, page_url) do
     open_graph_object = OpenGraphObjects.get_open_graph_object!(id)
 
-    case fetch_page_metadata(page_url) do
+    case fetch_opengraph_metadata(page_url) do
       {:ok, metadata} ->
         OpenGraphObjects.update_open_graph_object(
           open_graph_object,
-          %{og_image_url: metadata["image_url"], status: :processed}
+          %{og_image_url: metadata.image, status: :processed}
         )
         :ok
 
-      {:error, reason} ->
+      {:error, error} ->
         OpenGraphObjects.update_open_graph_object(
           open_graph_object,
-          %{error_msg: inspect(reason), status: :failed}
+          %{error_msg: error.reason, status: :failed}
         )
-        {:error, reason}
+        {:error, error.reason}
     end
   end
 
-  defp fetch_page_metadata(page_url) do
-    # Here you would implement the actual logic to fetch and parse the page metadata.
-    # For the sake of this example, we are returning a mock response.
-
-    %{"image_url" => "https://www.phoenixframework.org/images/icon.svg"}
-    |> then(&{:ok, &1})
+  defp fetch_opengraph_metadata(page_url) do
+    open_graph_module().fetch(page_url)
+    |> case do
+      {:ok, metadata} -> {:ok, metadata}
+      {:error, %OpenGraph.Error{reason: {_error_type, message}}} -> {:error, %{reason: message}}
+    end
   end
 end

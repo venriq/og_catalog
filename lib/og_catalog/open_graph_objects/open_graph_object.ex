@@ -27,5 +27,19 @@ defmodule OgCatalog.OpenGraphObjects.OpenGraphObject do
     open_graph_object
     |> cast(attrs, [:og_image_url, :status, :error_msg])
     |> validate_required([:status])
+    |> validate_success_or_error()
+    |> Ecto.Changeset.put_change(:updated_at, DateTime.utc_now() |> DateTime.truncate(:second))
+  end
+
+  @doc false
+  defp validate_success_or_error(changeset) do
+    has_og_image = Ecto.Changeset.get_change(changeset, :og_image_url) != nil
+    has_error_msg = Ecto.Changeset.get_change(changeset, :error_msg) != nil
+
+    if has_og_image or has_error_msg do
+      changeset
+    else
+      Ecto.Changeset.add_error(changeset, :base, "either og_image_url or error_msg must be provided")
+    end
   end
 end
