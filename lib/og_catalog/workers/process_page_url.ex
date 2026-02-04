@@ -26,17 +26,26 @@ defmodule OgCatalog.Workers.ProcessPageUrl do
 
     case fetch_opengraph_metadata(page_url) do
       {:ok, metadata} ->
-        OpenGraphObjects.update_open_graph_object(
+        case OpenGraphObjects.update_open_graph_object(
           open_graph_object,
           %{og_image_url: metadata.image, status: :processed}
-        )
-        :ok
+        ) do
+          {:ok, updated_object} ->
+            broadcast_update(updated_object)
+            :ok
+          {:error, reason} -> {:error, reason}
+        end
 
       {:error, error} ->
-        OpenGraphObjects.update_open_graph_object(
+        case OpenGraphObjects.update_open_graph_object(
           open_graph_object,
           %{error_msg: error.reason, status: :failed}
-        )
+        ) do
+          {:ok, updated_object} ->
+            broadcast_update(updated_object)
+            {:error, error.reason}
+          {:error, reason} -> {:error, reason}
+        end
         {:error, error.reason}
     end
   end
@@ -47,5 +56,13 @@ defmodule OgCatalog.Workers.ProcessPageUrl do
       {:ok, metadata} -> {:ok, metadata}
       {:error, %OpenGraph.Error{reason: {_error_type, message}}} -> {:error, %{reason: message}}
     end
+  end
+
+  defp broadcast_update(open_graph_object) do
+    Phoenix.PubSub.broadcast(
+      OgCatalog.PubSub,
+      "open_graph_objects",
+      {:open_graph_object_updated, open_graph_object}
+    )
   end
 end

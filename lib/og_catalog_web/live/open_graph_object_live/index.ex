@@ -7,6 +7,8 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
 
   @impl true
   def mount(_params, _session, socket) do
+    Phoenix.PubSub.subscribe(OgCatalog.PubSub, "open_graph_objects")
+
     open_graph_object = %OpenGraphObject{}
 
     {:ok,
@@ -100,6 +102,11 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
           socket
           |> put_flash(:error, "Could not delete open graph object")}
     end
+  end
+
+  @impl true
+  def handle_info({:open_graph_object_updated, updated_object}, socket) do
+    {:noreply, stream_insert(socket, :open_graph_objects, updated_object, at: 0)}
   end
 
   defp list_open_graph_objects() do
