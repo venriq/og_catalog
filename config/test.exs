@@ -1,4 +1,6 @@
 import Config
+config :og_catalog, Oban, testing: :manual
+config :og_catalog, open_graph_module: OpenGraphMock
 
 # Configure your database
 #

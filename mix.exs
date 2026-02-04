@@ -62,7 +62,13 @@ defmodule OgCatalog.MixProject do
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:oban, "~> 2.19"},
+      {:oban_web, "~> 2.11"},
+      {:igniter, "~> 0.5", only: [:dev]},
+      {:mox, "~> 1.0", only: [:test]},
+      {:httpoison, "~> 2.0"},
+      {:ogp, "~> 1.1.0"}
     ]
   end
 

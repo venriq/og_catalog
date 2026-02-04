@@ -52,7 +52,7 @@ defmodule OgCatalog.OpenGraphObjects do
   """
   def create_open_graph_object(attrs) do
     %OpenGraphObject{}
-    |> OpenGraphObject.changeset(attrs)
+    |> OpenGraphObject.insert_changeset(attrs)
     |> Repo.insert()
   end
 
@@ -100,6 +100,6 @@ defmodule OgCatalog.OpenGraphObjects do
 
   """
   def change_open_graph_object(%OpenGraphObject{} = open_graph_object, attrs \\ %{}) do
-    OpenGraphObject.changeset(open_graph_object, attrs)
+    OpenGraphObject.insert_changeset(open_graph_object, attrs)
   end
 end

@@ -1,5 +1,6 @@
 defmodule OgCatalogWeb.Router do
   use OgCatalogWeb, :router
+  import Oban.Web.Router
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -16,6 +17,7 @@ defmodule OgCatalogWeb.Router do
 
   scope "/", OgCatalogWeb do
     pipe_through :browser
+    oban_dashboard "/oban"
 
     get "/", PageController, :home
 
