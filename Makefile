@@ -1,11 +1,13 @@
-tests:
-	docker compose run --rm test; \
+.PHONY: test dev
+
+test:
+	ENV=test docker compose run --rm app; \
 	status=$$?; \
-    docker compose down --remove-orphans; \
+    ENV=test docker compose down --remove-orphans; \
     exit $$status
 
 dev:
-	docker compose up app; \
+	ENV=dev docker compose up app; \
 	status=$$?; \
-	docker compose down --remove-orphans; \
+	ENV=dev docker compose down --remove-orphans; \
 	exit $$status

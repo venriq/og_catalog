@@ -19,9 +19,9 @@ ARG BUILDER_IMAGE="docker.io/hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION
 ARG RUNNER_IMAGE="docker.io/debian:${DEBIAN_VERSION}"
 
 ######################################
-#  TEST STAGE
+#  BASE STAGE
 ######################################
-FROM ${BUILDER_IMAGE} AS unit_tests
+FROM ${BUILDER_IMAGE} AS base
 
 # install build dependencies
 RUN apt-get update \
@@ -34,7 +34,8 @@ WORKDIR /app
 # install hex + rebar
 RUN mix local.hex --force && mix local.rebar --force
 
-ENV MIX_ENV=test
+ARG BUILD_ENV
+ENV MIX_ENV=${BUILD_ENV}
 
 # install mix dependencies
 COPY mix.exs mix.lock ./
@@ -42,11 +43,17 @@ RUN mix deps.get
 RUN mkdir config
 
 # copy compile-time config files
-COPY config/config.exs config/test.exs config/
+COPY config/config.exs config/${BUILD_ENV}.exs config/
 RUN mix deps.compile
 
 COPY priv priv
 COPY lib lib
+
+######################################
+#  TEST STAGE
+######################################
+FROM base AS test
+
 COPY test test
 
 # Compile the project
@@ -59,35 +66,12 @@ CMD ["mix", "test"]
 ######################################
 #  DEV STAGE
 ######################################
-FROM ${BUILDER_IMAGE} AS dev
+FROM base AS dev
 
-# install build dependencies
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends build-essential git inotify-tools \
-  && rm -rf /var/lib/apt/lists/*
-
-# prepare build dir
-WORKDIR /app
-
-# install hex + rebar
-RUN mix local.hex --force && mix local.rebar --force
-
-ENV MIX_ENV=dev
-
-# install mix dependencies
-COPY mix.exs mix.lock ./
-RUN mix deps.get
-RUN mkdir config
-
-# copy compile-time config files
-COPY config/config.exs config/dev.exs config/
-RUN mix deps.compile
-
-COPY priv priv
-COPY lib lib
-
+# Compile the project
 RUN mix compile
 
+# copy and compile assets
 COPY assets assets
 RUN mix assets.deploy
 
