@@ -71,9 +71,8 @@ FROM base AS dev
 # Compile the project
 RUN mix compile
 
-# copy and compile assets
+# copy assets
 COPY assets assets
-RUN mix assets.deploy
 
 COPY config/runtime.exs config/
 

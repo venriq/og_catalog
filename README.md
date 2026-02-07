@@ -128,7 +128,7 @@ There are multiple tools to install Docker, one I recommend is [OrbStack](https:
 ### Running the tests in a docker container
 
 You can run the tests in a docker container to ensure a consistent environment.
-The Makefile includes a `test` target to runs the tests inside a Docker container.
+The Makefile includes a `test` target to run the tests inside a Docker container.
 To run the tests in a Docker container, execute the following command from the project root:
 
 ```sh
