@@ -68,7 +68,8 @@ defmodule OgCatalog.MixProject do
       {:igniter, "~> 0.5", only: [:dev]},
       {:mox, "~> 1.0", only: [:test]},
       {:httpoison, "~> 2.0"},
-      {:ogp, "~> 1.1.0"}
+      {:ogp, "~> 1.1.0"},
+      {:ex_doc, "~> 0.40", only: :dev, runtime: false, warn_if_outdated: true},
     ]
   end
 
