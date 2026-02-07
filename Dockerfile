@@ -56,6 +56,44 @@ COPY config/runtime.exs config/
 
 CMD ["mix", "test"]
 
+######################################
+#  DEV STAGE
+######################################
+FROM ${BUILDER_IMAGE} AS dev
+
+# install build dependencies
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends build-essential git inotify-tools \
+  && rm -rf /var/lib/apt/lists/*
+
+# prepare build dir
+WORKDIR /app
+
+# install hex + rebar
+RUN mix local.hex --force && mix local.rebar --force
+
+ENV MIX_ENV=dev
+
+# install mix dependencies
+COPY mix.exs mix.lock ./
+RUN mix deps.get
+RUN mkdir config
+
+# copy compile-time config files
+COPY config/config.exs config/dev.exs config/
+RUN mix deps.compile
+
+COPY priv priv
+COPY lib lib
+
+RUN mix compile
+
+COPY assets assets
+RUN mix assets.deploy
+
+COPY config/runtime.exs config/
+
+CMD ["sh", "-c", "mix ecto.migrate && mix phx.server"]
 
 ######################################
 #  BUILDER STAGE
