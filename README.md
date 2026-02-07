@@ -6,11 +6,10 @@ Specifically, it fetches and displays the OpenGraph image tag from the provided 
 ## Main components:
 
 - **LiveViews**: The `OgCatalogWeb.OpenGraphObjectLive.Index` module handles the user interface and interactions. It allows users to input a URL and displays the corresponding OpenGraph image with real-time updates.
-- **Oban**: Oban is a robust background job framework which can use PostgreSQL for storage. The `OgCatalog.Oban.FetchOpenGraphImage` module is responsible for fetching the OpenGraph image in the background. It uses Oban to manage background jobs, ensuring that the fetching process does not block the main application.
+- **Oban**: Oban is a robust background job framework which can use PostgreSQL for storage. The `OgCatalog.Workers.ProcessPageUrl` module is responsible for processing page URLs and fetching the OpenGraph metadata in the background. It uses Oban to manage background jobs and delegates the actual fetching/parsing to `OgCatalog.Services.OpenGraphService`, ensuring that the fetching process does not block the main application.
 - **Phoenix PubSub**: Phoenix PubSub is used to broadcast updates to the LiveView when new OpenGraph images are fetched, allowing for real-time updates without requiring a page refresh.
 - **Ecto**: Ecto is used for database interactions. The `OgCatalog.OpenGraphObjects` context manages the OpenGraph objects stored in the database, allowing for efficient querying and data manipulation.
 - **OpenGraph Library**: The `OpenGraph` library is utilized to fetch and parse OpenGraph metadata from the provided URLs. It simplifies the process of extracting the necessary information, such as the image tag, from the web pages.
-- **Testing**: The application includes comprehensive tests for both the LiveView and the Oban worker. The tests ensure that the application behaves as expected, with proper handling of valid and invalid URLs, and that the OpenGraph images are fetched and displayed correctly.
 - **Error Handling**: The application includes error handling mechanisms to manage cases where the provided URL is invalid or when the OpenGraph metadata cannot be fetched. This ensures a smooth user experience and prevents crashes.
 - **Database**: PostgreSQL is used as the database for storing OpenGraph objects. The application includes migrations to set up the necessary tables and schemas.
 
@@ -19,7 +18,7 @@ Specifically, it fetches and displays the OpenGraph image tag from the provided 
 1. The user enters a URL in the LiveView interface.
 2. The application validates the URL while the user types.
 3. The user submits the URL.
-4. The application creates a new OpenGraphObject in the database and enqueue an Oban job to process the URL and fetch the OpenGraph image.
+4. The application creates a new OpenGraphObject in the database and enqueues an Oban job to process the URL and fetch the OpenGraph image.
 5. The Oban worker pulls the job, fetches the page from the provided URL using the OpenGraph library. If the URL is valid and the metadata is successfully fetched, it extracts the og:image URL.
 6. Once the og:image URL is fetched, the Oban worker updates the OpenGraphObject in the database and broadcasts the update to the LiveView.
 7. The LiveView receives the update and displays the OpenGraph Image to the user.
@@ -33,7 +32,7 @@ Specifically, it fetches and displays the OpenGraph image tag from the provided 
 4. URL Shortening: Integrate a URL shortening service to handle long URLs more effectively.
 5. Enhanced Error Handling: Improve error handling to provide more detailed feedback to users when fetching OpenGraph metadata fails.
 
-## Pre-requisites
+## Prerequisites
 
 * Elixir ~> 1.19
 * Erlang/OTP ~> 28.3
@@ -121,7 +120,7 @@ Once the server is running, you can access the application by navigating to [`Op
 ## Running the tests in a docker container
 
 You can run the tests in a docker container to ensure a consistent environment.
-The Makefile includes a `test` target that builds and runs the tests inside a Docker container.
+The Makefile includes a `tests` target that builds and runs the tests inside a Docker container.
 To run the tests in a Docker container, execute the following command from the project root:
 
 ```sh

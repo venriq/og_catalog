@@ -3,10 +3,6 @@ config :og_catalog, Oban, testing: :manual
 config :og_catalog, open_graph_module: OpenGraphMock
 
 # Configure your database
-#
-# The MIX_TEST_PARTITION environment variable can be used
-# to provide built-in test partitioning in CI environment.
-# Run `mix help test` for more information.
 config :og_catalog, OgCatalog.Repo,
   hostname: System.get_env("DB_HOST") || "localhost",
   database: "og_catalog_test",
