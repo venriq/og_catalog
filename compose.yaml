@@ -9,8 +9,6 @@ services:
       DB_HOST: db
     ports:
       - '4000:4000'
-    volumes:
-      - '.:/webapp:delegated'
     depends_on:
       db:
         condition: service_healthy
