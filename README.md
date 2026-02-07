@@ -37,6 +37,7 @@ Specifically, it fetches and displays the OpenGraph image tag from the provided 
 * Elixir ~> 1.19
 * Erlang/OTP ~> 28.3
 * PostgreSQL v14 or higher
+* Docker (optional, for running tests and the app in a container). _You can find the instructions at the end of this README_
 
 ### Install Elixir and Erlang via ASDF
 
@@ -54,10 +55,10 @@ brew install asdf
 ```
 
 #### Add the Elixir and Erlang plugins:
-    ```bash
-    asdf plugin add erlang
-    asdf plugin add elixir
-    ```
+```sh
+asdf plugin add erlang
+asdf plugin add elixir
+```
 
 ### Install PostgreSQL v14 via HomeBrew
 
@@ -117,15 +118,35 @@ mix phx.server
 This will enable live reloading, allowing you to see changes in real-time as you develop the application.
 Once the server is running, you can access the application by navigating to [`OpenGraphObjects`](http://localhost:4000/open_graph_objects) in your web browser.
 
-## Running the tests in a docker container
+## Using Docker
+
+The project includes a `Dockerfile` and a `Makefile` to facilitate running the application (dev) and tests in a Docker container. This allows for a consistent environment across different machines and simplifies the setup process.
+You can use any Docker-compatible environment to build and run the application and tests. The Makefile provides convenient targets for both development and testing purposes.
+If you choose to use Docker, make sure you have Docker installed and running on your machine before executing the commands provided in the sections below. 
+There are multiple tools to install Docker, one I recommend is [OrbStack](https://orbstack.dev/) for macOS, which provides a seamless Docker experience with native performance.
+
+### Running the tests in a docker container
 
 You can run the tests in a docker container to ensure a consistent environment.
-The Makefile includes a `tests` target that builds and runs the tests inside a Docker container.
+The Makefile includes a `test` target to run the tests inside a Docker container.
 To run the tests in a Docker container, execute the following command from the project root:
 
 ```sh
-make tests
+make test
 ```
 This command will build the Docker image and run the tests inside the container, providing a clean and isolated environment for testing.
 Make sure you have Docker installed and running on your machine before executing the command.
 This setup ensures that the tests are executed in a consistent environment, regardless of the host machine's configuration.
+
+### Running the app in a docker container
+
+You can also run the application locally in a Docker container for development purposes.
+The Makefile includes a `dev` target to run the application inside a Docker container.
+To run the application in a Docker container, execute the following command from the project root:
+
+```sh
+make dev
+```
+This command will build the Docker image and start the application inside the container, allowing you to develop and test the application in a consistent environment.
+Make sure you have Docker installed and running on your machine before executing the command.
+Once the container is running, you can access the application by navigating to [`OpenGraphObjects`](http://localhost:4000/open_graph_objects) in your web browser.
