@@ -2,10 +2,10 @@ import Config
 
 # Configure your database
 config :og_catalog, OgCatalog.Repo,
-  username: "og_catalog_user",
-  password: "",
-  hostname: "localhost",
+  hostname: System.get_env("DB_HOST") || "localhost",
+  username: "og_catalog_dev",
   database: "og_catalog_dev",
+  password: "og_catalog_dev",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
   pool_size: 10

@@ -3,15 +3,11 @@ config :og_catalog, Oban, testing: :manual
 config :og_catalog, open_graph_module: OpenGraphMock
 
 # Configure your database
-#
-# The MIX_TEST_PARTITION environment variable can be used
-# to provide built-in test partitioning in CI environment.
-# Run `mix help test` for more information.
 config :og_catalog, OgCatalog.Repo,
-  username: "og_catalog_user",
-  password: "",
-  hostname: "localhost",
-  database: "og_catalog_test#{System.get_env("MIX_TEST_PARTITION")}",
+  hostname: System.get_env("DB_HOST") || "localhost",
+  database: "og_catalog_test",
+  username: "og_catalog_test",
+  password: "og_catalog_test",
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: System.schedulers_online() * 2
 
