@@ -29,6 +29,23 @@ defmodule OgCatalog.Workers.ProcessPageUrlTest do
       assert updated_object.og_image_url == "https://www.phoenixframework.org/images/icon.svg"
     end
 
+    test "stores error message when fetch succeeds but no image tag is present" do
+      open_graph_object = open_graph_object_fixture(page_url: @valid_page_url)
+
+      expect(OpenGraphMock, :fetch, fn @valid_page_url ->
+        {:ok, %OpenGraph{image: nil, title: "Page Title"}}
+      end)
+
+      job = %Oban.Job{args: %{"id" => open_graph_object.id, "page_url" => @valid_page_url}}
+
+      assert :ok = ProcessPageUrl.perform(job)
+
+      updated_object = OpenGraphObjects.get_open_graph_object!(open_graph_object.id)
+      assert updated_object.status == :processed
+      assert updated_object.error_msg == "open graph image tag not found"
+      assert updated_object.og_image_url == nil
+    end
+
     test "marks object as failed and stores error message when fetch fails" do
       open_graph_object = open_graph_object_fixture(page_url: @valid_page_url)
 
