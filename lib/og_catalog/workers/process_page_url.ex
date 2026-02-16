@@ -32,9 +32,16 @@ defmodule OgCatalog.Workers.ProcessPageUrl do
   end
 
   defp update_metadata(%OpenGraphObject{} = open_graph_object, %OpenGraph{} = metadata) do
+    {og_image_url, error_msg} =
+      if is_nil(metadata.image) do
+        {nil, "open graph image tag not found"}
+      else
+        {metadata.image, nil}
+      end
+
     case OpenGraphObjects.update_open_graph_object(
            open_graph_object,
-           %{og_image_url: metadata.image, status: :processed}
+           %{og_image_url: og_image_url, status: :processed, error_msg: error_msg}
          ) do
       {:ok, updated_object} -> broadcast_update(updated_object)
                                :ok
