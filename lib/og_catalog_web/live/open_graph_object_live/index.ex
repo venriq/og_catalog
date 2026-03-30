@@ -5,17 +5,22 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
   alias OgCatalog.OpenGraphObjects.OpenGraphObject
   alias OgCatalog.Services.OpenGraphService
 
+  @per_page 5
+
   @impl true
   def mount(_params, _session, socket) do
     Phoenix.PubSub.subscribe(OgCatalog.PubSub, "open_graph_objects")
 
     open_graph_object = %OpenGraphObject{}
+    objects = OpenGraphObjects.list_open_graph_objects(limit: @per_page, offset: 0)
 
     {:ok,
      socket
      |> assign(:page_title, "Manage OpenGraph Objects")
      |> assign(:current_scope, nil)
-     |> stream(:open_graph_objects, list_open_graph_objects())
+     |> assign(:offset, length(objects))
+     |> assign(:has_more?, length(objects) == @per_page)
+     |> stream(:open_graph_objects, objects)
      |> assign(:open_graph_object, open_graph_object)
      |> assign(:form, to_form(OpenGraphObjects.change_open_graph_object(open_graph_object)))}
   end
@@ -68,6 +73,10 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
               </.button>
             </:action>
           </.table>
+
+          <div :if={@has_more?} class="mt-4">
+            <.button phx-click="load_more" phx-disable-with="Loading...">Load more</.button>
+          </div>
         </section>
       </div>
     </Layouts.app>
@@ -86,16 +95,32 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
   def handle_event("save", %{"open_graph_object" => params}, socket) do
     case OpenGraphService.create_and_process(params) do
       {:ok, _open_graph_object} ->
+        objects = OpenGraphObjects.list_open_graph_objects(limit: @per_page, offset: 0)
+
         {:noreply,
          socket
          |> put_flash(:info, "Open graph object created successfully")
-         |> stream(:open_graph_objects, list_open_graph_objects(), reset: true)
+         |> assign(:offset, length(objects))
+         |> assign(:has_more?, length(objects) == @per_page)
+         |> stream(:open_graph_objects, objects, reset: true)
          |> assign(:open_graph_object, %OpenGraphObject{})
          |> assign(:form, to_form(OpenGraphObjects.change_open_graph_object(%OpenGraphObject{})))}
 
       {:error, %Ecto.Changeset{} = changeset} ->
         {:noreply, assign(socket, form: to_form(changeset, action: :insert))}
     end
+  end
+
+  @impl true
+  def handle_event("load_more", _params, socket) do
+    offset = socket.assigns.offset
+    objects = OpenGraphObjects.list_open_graph_objects(limit: @per_page, offset: offset)
+
+    {:noreply,
+     socket
+     |> assign(:offset, offset + length(objects))
+     |> assign(:has_more?, length(objects) == @per_page)
+     |> stream(:open_graph_objects, objects)}
   end
 
   @impl true
@@ -116,9 +141,5 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Index do
   @impl true
   def handle_info({:open_graph_object_updated, updated_object}, socket) do
     {:noreply, stream_insert(socket, :open_graph_objects, updated_object, at: 0)}
-  end
-
-  defp list_open_graph_objects() do
-    OpenGraphObjects.list_open_graph_objects()
   end
 end

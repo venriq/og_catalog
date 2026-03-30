@@ -11,9 +11,23 @@ defmodule OgCatalog.OpenGraphObjectsTest do
     @valid_page_url "https://www.validurl.com/page.html"
     @nil_attrs %{status: nil, error_msg: nil, og_image_url: nil}
 
-    test "list_open_graph_objects/0 returns all open_graph_objects" do
+    test "list_open_graph_objects/1 returns open_graph_objects with default limit and offset" do
       open_graph_object = open_graph_object_fixture()
       assert OpenGraphObjects.list_open_graph_objects() == [open_graph_object]
+    end
+
+    test "list_open_graph_objects/1 respects limit and offset" do
+      a = open_graph_object_fixture()
+      b = open_graph_object_fixture()
+
+      first_page = OpenGraphObjects.list_open_graph_objects(limit: 1, offset: 0)
+      second_page = OpenGraphObjects.list_open_graph_objects(limit: 1, offset: 1)
+
+      assert length(first_page) == 1
+      assert length(second_page) == 1
+
+      assert [hd(first_page).id, hd(second_page).id] |> Enum.sort() ==
+               [a.id, b.id] |> Enum.sort()
     end
 
     test "get_open_graph_object!/1 returns the open_graph_object with given id" do

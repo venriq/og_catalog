@@ -17,8 +17,11 @@ defmodule OgCatalog.OpenGraphObjects do
       [%OpenGraphObject{}, ...]
 
   """
-  def list_open_graph_objects do
-    from(o in OpenGraphObject, order_by: [desc: o.inserted_at])
+  def list_open_graph_objects(opts \\ []) do
+    limit = Keyword.get(opts, :limit, 20)
+    offset = Keyword.get(opts, :offset, 0)
+
+    from(o in OpenGraphObject, order_by: [desc: o.inserted_at], limit: ^limit, offset: ^offset)
     |> Repo.all()
   end
 
