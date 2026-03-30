@@ -6,7 +6,7 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Show do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash}>
+    <Layouts.app flash={@flash} current_scope={@current_scope}>
       <.header>
         Open graph object: {@open_graph_object.page_url}
         <:subtitle>This is an open_graph_object record from your database.</:subtitle>
@@ -39,6 +39,7 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Show do
     {:ok,
      socket
      |> assign(:page_title, "Show Open graph object")
+     |> assign(:current_scope, nil)
      |> assign(:open_graph_object, OpenGraphObjects.get_open_graph_object!(id))}
   end
 end
