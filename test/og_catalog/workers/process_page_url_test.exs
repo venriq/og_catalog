@@ -69,7 +69,9 @@ defmodule OgCatalog.Workers.ProcessPageUrlTest do
     end
 
     test "returns error when object does not exist" do
-      job = %Oban.Job{args: %{"id" => "00000000-0000-0000-0000-000000000000", "page_url" => @valid_page_url}}
+      job = %Oban.Job{
+        args: %{"id" => "00000000-0000-0000-0000-000000000000", "page_url" => @valid_page_url}
+      }
 
       assert_raise Ecto.NoResultsError, fn ->
         ProcessPageUrl.perform(job)

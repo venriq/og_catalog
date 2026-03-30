@@ -13,6 +13,9 @@ defmodule OgCatalog.Repo.Migrations.CreateOpenGraphObjects do
     end
 
     create unique_index(:open_graph_objects, [:page_url])
-    execute("create index open_graph_objects_inserted_at_index on public.open_graph_objects (inserted_at DESC)")
+
+    execute(
+      "create index open_graph_objects_inserted_at_index on public.open_graph_objects (inserted_at DESC)"
+    )
   end
 end

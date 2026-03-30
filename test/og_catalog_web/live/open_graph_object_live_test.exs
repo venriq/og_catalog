@@ -45,12 +45,16 @@ defmodule OgCatalogWeb.OpenGraphObjectLiveTest do
       assert html =~ "http://www.example.com"
     end
 
-    test "deletes open_graph_object in listing", %{conn: conn, open_graph_object: open_graph_object} do
+    test "deletes open_graph_object in listing", %{
+      conn: conn,
+      open_graph_object: open_graph_object
+    } do
       {:ok, index_live, _html} = live(conn, ~p"/open_graph_objects")
 
       assert index_live
              |> element("#open_graph_objects-#{open_graph_object.id} button", "Delete")
              |> render_click()
+
       refute has_element?(index_live, "#open_graph_objects-#{open_graph_object.id}")
     end
   end

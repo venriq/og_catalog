@@ -20,10 +20,12 @@ defmodule OgCatalogWeb.OpenGraphObjectLive.Show do
       <.list>
         <:item title="Page URL">{@open_graph_object.page_url}</:item>
         <:item title="OpenGraph Image URL">
-          <img :if={@open_graph_object.og_image_url}
-                src={@open_graph_object.og_image_url}
-                alt={@open_graph_object.page_url}
-                class="max-w-[200px] max-h-[200px] object-cover"/>
+          <img
+            :if={@open_graph_object.og_image_url}
+            src={@open_graph_object.og_image_url}
+            alt={@open_graph_object.page_url}
+            class="max-w-[200px] max-h-[200px] object-cover"
+          />
         </:item>
         <:item title="Status">{@open_graph_object.status}</:item>
         <:item title="Error msg">{@open_graph_object.error_msg}</:item>

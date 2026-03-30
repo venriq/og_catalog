@@ -17,7 +17,7 @@ defmodule OgCatalogWeb.Router do
 
   scope "/", OgCatalogWeb do
     pipe_through :browser
-    oban_dashboard "/oban"
+    oban_dashboard("/oban")
 
     get "/", PageController, :home
 
