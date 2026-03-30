@@ -43,9 +43,12 @@ defmodule OgCatalog.Workers.ProcessPageUrl do
            open_graph_object,
            %{og_image_url: og_image_url, status: :processed, error_msg: error_msg}
          ) do
-      {:ok, updated_object} -> broadcast_update(updated_object)
-                               :ok
-      {:error, reason} -> {:error, reason}
+      {:ok, updated_object} ->
+        broadcast_update(updated_object)
+        :ok
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -56,9 +59,12 @@ defmodule OgCatalog.Workers.ProcessPageUrl do
            open_graph_object,
            %{error_msg: message, status: :failed}
          ) do
-      {:ok, updated_object} -> broadcast_update(updated_object)
-                               {:error, message}
-      {:error, reason} -> {:error, reason}
+      {:ok, updated_object} ->
+        broadcast_update(updated_object)
+        {:error, message}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

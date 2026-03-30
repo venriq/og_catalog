@@ -45,12 +45,29 @@ defmodule OgCatalogWeb.OpenGraphObjectLiveTest do
       assert html =~ "http://www.example.com"
     end
 
-    test "deletes open_graph_object in listing", %{conn: conn, open_graph_object: open_graph_object} do
+    test "load more button is hidden when items are below page size", %{conn: conn} do
+      {:ok, index_live, _html} = live(conn, ~p"/open_graph_objects")
+      refute has_element?(index_live, "button", "Load more")
+    end
+
+    test "load more button appears and loads additional items", %{conn: conn} do
+      for _ <- 1..5, do: open_graph_object_fixture()
+      {:ok, index_live, _html} = live(conn, ~p"/open_graph_objects")
+      assert has_element?(index_live, "button", "Load more")
+      index_live |> element("button", "Load more") |> render_click()
+      refute has_element?(index_live, "button", "Load more")
+    end
+
+    test "deletes open_graph_object in listing", %{
+      conn: conn,
+      open_graph_object: open_graph_object
+    } do
       {:ok, index_live, _html} = live(conn, ~p"/open_graph_objects")
 
       assert index_live
              |> element("#open_graph_objects-#{open_graph_object.id} button", "Delete")
              |> render_click()
+
       refute has_element?(index_live, "#open_graph_objects-#{open_graph_object.id}")
     end
   end

@@ -7,7 +7,11 @@ defmodule OgCatalog.OpenGraphObjects.OpenGraphObject do
   schema "open_graph_objects" do
     field :page_url, :string
     field :og_image_url, :string
-    field :status, Ecto.Enum, values: [:pending, :processing, :processed, :failed], default: :pending
+
+    field :status, Ecto.Enum,
+      values: [:pending, :processing, :processed, :failed],
+      default: :pending
+
     field :error_msg, :string
 
     timestamps(type: :utc_datetime)
@@ -39,7 +43,11 @@ defmodule OgCatalog.OpenGraphObjects.OpenGraphObject do
     if has_og_image or has_error_msg do
       changeset
     else
-      Ecto.Changeset.add_error(changeset, :base, "either og_image_url or error_msg must be provided")
+      Ecto.Changeset.add_error(
+        changeset,
+        :base,
+        "either og_image_url or error_msg must be provided"
+      )
     end
   end
 end
