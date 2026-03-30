@@ -19,8 +19,7 @@ defmodule OgCatalogWeb.Router do
     pipe_through :browser
     oban_dashboard("/oban")
 
-    get "/", PageController, :home
-
+    live "/", OpenGraphObjectLive.Index, :index
     live "/open_graph_objects", OpenGraphObjectLive.Index, :index
     live "/open_graph_objects/:id", OpenGraphObjectLive.Show, :show
   end
