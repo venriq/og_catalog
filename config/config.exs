@@ -11,7 +11,8 @@ config :og_catalog, Oban,
   engine: Oban.Engines.Basic,
   notifier: Oban.Notifiers.Postgres,
   queues: [default: 10, events: 50],
-  repo: OgCatalog.Repo
+  repo: OgCatalog.Repo,
+  plugins: [{Oban.Plugins.Pruner, max_age: 60 * 60}]
 
 config :og_catalog,
   ecto_repos: [OgCatalog.Repo],
