@@ -26,12 +26,16 @@ defmodule OgCatalog.Workers.ProcessPageUrl do
     open_graph_object = OpenGraphObjects.get_open_graph_object!(id)
 
     case open_graph_module().fetch(page_url) do
-      {:ok, metadata} -> update_metadata(open_graph_object, metadata)
-      {:error, error} -> update_metadata(open_graph_object, error)
+      {:ok, metadata} -> update_with_metadata(open_graph_object, metadata)
+      {:error, %OpenGraph.Error{} = error} -> update_with_error(open_graph_object, format_og_error(error))
+      {:error, reason} -> update_with_error(open_graph_object, to_string(reason))
     end
   end
 
-  defp update_metadata(%OpenGraphObject{} = open_graph_object, %OpenGraph{} = metadata) do
+  defp format_og_error(%OpenGraph.Error{reason: {_type, message}}), do: to_string(message)
+  defp format_og_error(%OpenGraph.Error{reason: reason}), do: to_string(reason)
+
+  defp update_with_metadata(%OpenGraphObject{} = open_graph_object, %OpenGraph{} = metadata) do
     {og_image_url, error_msg} =
       if is_nil(metadata.image) do
         {nil, "open graph image tag not found"}
@@ -52,19 +56,17 @@ defmodule OgCatalog.Workers.ProcessPageUrl do
     end
   end
 
-  defp update_metadata(%OpenGraphObject{} = open_graph_object, %OpenGraph.Error{} = error) do
-    {_error_type, message} = error.reason
-
+  defp update_with_error(%OpenGraphObject{} = open_graph_object, message) do
     case OpenGraphObjects.update_open_graph_object(
            open_graph_object,
            %{error_msg: message, status: :failed}
          ) do
       {:ok, updated_object} ->
         broadcast_update(updated_object)
-        {:error, message}
+        {:cancel, message}
 
       {:error, reason} ->
-        {:error, reason}
+        {:cancel, reason}
     end
   end
 
